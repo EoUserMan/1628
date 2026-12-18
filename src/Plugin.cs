@@ -4,39 +4,32 @@ using HarmonyLib;
 
 namespace SixteenTwentyEight;
 
-[BepInPlugin("com.eouser.1628", "16 → 28", "1.0.3")]
+[BepInPlugin("com.eouser.1628", "16 → 28", "1.0.4")]
 public sealed class Plugin : BasePlugin
 {
     public override void Load()
     {
-        var harmony = new Harmony("com.eouser.1628");
-        harmony.PatchAll();
-        Log.LogInfo("16 → 28 carregado. Patch de ChatController.SendChat aplicado.");
+        new Harmony("com.eouser.1628").PatchAll();
+        Log.LogInfo("16 → 28 carregado: resposta local após enviar 16.");
     }
 }
 
-// Intercepta o envio antes de RpcSendChat, para que "16" nunca seja enviado.
-[HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
+// Deixa o "16" ser enviado normalmente e acrescenta "28" depois,
+// somente no chat local deste jogador.
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
 internal static class LocalChatPatch
 {
-    private static bool Prefix(ChatController __instance)
+    private static void Postfix(PlayerControl __instance, string message)
     {
-        if (__instance == null || __instance.TextArea == null)
-            return true;
+        if (message != "16" || __instance != PlayerControl.LocalPlayer)
+            return;
 
-        var message = __instance.TextArea.text;
-        if (message != "16")
-            return true;
+        var chat = HudManager.Instance != null ? HudManager.Instance.Chat : null;
+        if (chat == null)
+            return;
 
-        __instance.TextArea.text = string.Empty;
-
-        if (PlayerControl.LocalPlayer != null)
-        {
-            __instance.AddChat(
-                PlayerControl.LocalPlayer,
-                "<color=#FF0000>28</color>");
-        }
-
-        return false;
+        chat.AddChat(
+            PlayerControl.LocalPlayer,
+            "<color=#FF0000>28</color>");
     }
 }
