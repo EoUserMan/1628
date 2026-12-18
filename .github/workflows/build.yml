@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'refs/**'
+      - 'OnePlayer-refs.zip'
       - '.github/workflows/build.yml'
 jobs:
   build:
@@ -15,6 +16,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '6.0.x'
+      - name: Unpack reference libraries
+        run: |
+          if [ -f OnePlayer-refs.zip ]; then
+            unzip -o OnePlayer-refs.zip
+          fi
       - name: Check reference libraries
         run: |
           test -f refs/runtime/BepInEx.Core.dll
