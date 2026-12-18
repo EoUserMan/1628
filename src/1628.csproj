@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>1628</AssemblyName>
     <RootNamespace>SixteenTwentyEight</RootNamespace>
     <LangVersion>latest</LangVersion>
@@ -12,6 +12,7 @@
     <Reference Include="BepInEx.Unity.IL2CPP" HintPath="../refs/runtime/BepInEx.Unity.IL2CPP.dll" />
     <Reference Include="0Harmony" HintPath="../refs/runtime/0Harmony.dll" />
     <Reference Include="Il2CppInterop.Runtime" HintPath="../refs/runtime/Il2CppInterop.Runtime.dll" />
+    <Reference Include="Il2Cppmscorlib" HintPath="../refs/interop/Il2Cppmscorlib.dll" />
     <Reference Include="Assembly-CSharp" HintPath="../refs/interop/Assembly-CSharp.dll" />
     <Reference Include="UnityEngine.CoreModule" HintPath="../refs/interop/UnityEngine.CoreModule.dll" />
     <Reference Include="UnityEngine.UI" HintPath="../refs/interop/UnityEngine.UI.dll" />
