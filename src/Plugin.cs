@@ -1,11 +1,10 @@
-using System;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 
 namespace SixteenTwentyEight;
 
-[BepInPlugin("com.eouser.1628", "16 → 28", "1.0.1")]
+[BepInPlugin("com.eouser.1628", "16 → 28", "1.0.2")]
 public sealed class Plugin : BasePlugin
 {
     public override void Load()
@@ -15,20 +14,23 @@ public sealed class Plugin : BasePlugin
     }
 }
 
-[HarmonyPatch(typeof(ChatController), nameof(ChatController.RpcSendChat))]
+// ChatController.SendChat() calls PlayerControl.RpcSendChat(string).
+// Intercept that method so the trigger is never sent over the network.
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
 internal static class LocalChatPatch
 {
-    // RpcSendChat is the network-sending method. Returning false prevents
-    // the message "16" from being sent to other players.
-    private static bool Prefix(ChatController __instance, object[] __args)
+    private static bool Prefix(PlayerControl __instance, string message)
     {
-        var message = __args != null && __args.Length > 0 ? __args[0] as string : null;
         if (message != "16")
             return true;
 
-        var localPlayer = PlayerControl.LocalPlayer;
-        if (localPlayer != null)
-            __instance.AddChat(localPlayer, "<color=#FF0000>28</color>", false);
+        if (PlayerControl.LocalPlayer != null && HudManager.Instance != null &&
+            HudManager.Instance.Chat != null)
+        {
+            HudManager.Instance.Chat.AddChat(
+                PlayerControl.LocalPlayer,
+                "<color=#FF0000>28</color>");
+        }
 
         return false;
     }
