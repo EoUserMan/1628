@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '6.0.x'
+          dotnet-version: '10.0.x'
       - name: Unpack reference libraries
         run: |
           if [ -f OnePlayer-refs.zip ]; then
@@ -26,10 +26,11 @@ jobs:
           test -f refs/runtime/BepInEx.Core.dll
           test -f refs/runtime/BepInEx.Unity.IL2CPP.dll
           test -f refs/runtime/0Harmony.dll
+          test -f refs/interop/Il2Cppmscorlib.dll
           test -f refs/interop/Assembly-CSharp.dll
       - name: Build
         run: dotnet build src/1628.csproj -c Release
       - uses: actions/upload-artifact@v4
         with:
           name: 1628-AmongUs-Android
-          path: src/bin/Release/net6.0/1628.dll
+          path: src/bin/Release/net10.0/1628.dll
