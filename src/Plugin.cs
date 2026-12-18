@@ -26,16 +26,26 @@ internal static class LocalChatPatch
         return type == null ? null : AccessTools.Method(type, "SendChat");
     }
 
-    private static void Postfix(object __instance)
+    // Read the input before the game's SendChat method clears the text field.
+    private static void Prefix(object __instance, ref bool __state)
     {
+        __state = false;
         try
         {
             var inputField = FindMemberValue(__instance, "chatTextField", "ChatTextField", "textField");
             var typed = inputField?.GetType().GetProperty("text")?.GetValue(inputField)?.ToString();
-            if (typed?.Trim() != "16") return;
+            __state = typed?.Trim() == "16";
+        }
+        catch { }
+    }
 
-            var chatType = __instance.GetType();
-            var addChat = chatType.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+    private static void Postfix(object __instance, bool __state)
+    {
+        if (!__state) return;
+        try
+        {
+            var addChat = __instance.GetType()
+                .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 .FirstOrDefault(m => m.Name == "AddChat" && m.GetParameters().Length >= 2);
             var playerType = AccessTools.TypeByName("PlayerControl");
             var localPlayer = playerType?.GetProperty("LocalPlayer", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
@@ -52,7 +62,6 @@ internal static class LocalChatPatch
         }
         catch (Exception ex)
         {
-            // A failed local display must never interrupt normal chat sending.
             BepInEx.Logging.Logger.CreateLogSource("16 → 28").LogWarning(ex);
         }
     }
